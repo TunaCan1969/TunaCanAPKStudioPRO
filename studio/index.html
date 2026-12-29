@@ -1,69 +1,39 @@
 <!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><title>TunaCan HTML APK</title>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#09152b"><title>TunaCan HTML APK</title>
 <style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif}*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#eef3ff;padding:20px 14px 40px}.wrap{max-width:620px;margin:auto}.brand{font-size:25px;font-weight:850;letter-spacing:.2px}.sub{color:#a9b7ce;margin:6px 0 20px}.card{background:#141f32;border:1px solid #2a3b57;border-radius:18px;padding:17px;margin:13px 0}.label{display:block;font-weight:700;margin:13px 0 7px}input,button{width:100%;border-radius:11px;padding:13px;font:inherit}input{background:#0c1627;color:#fff;border:1px solid #3a4d6c}input[type=file]{padding:10px}button{border:0;background:#1e87ed;color:white;font-weight:800;margin-top:15px}button:disabled{opacity:.55}small,.hint{color:#a9b7ce;line-height:1.5}.status{white-space:pre-wrap;background:#0c1627;border-radius:10px;padding:12px;margin-top:12px;min-height:45px}.danger{color:#ffd0a6}.row{display:flex;gap:10px}.row>*{flex:1}h2{font-size:18px;margin:0}.tag{font-size:12px;color:#8ed0ff}
-</style>
-</head>
-<body><main class="wrap">
-<div class="brand">TunaCan HTML APK</div><div class="sub">HTML / ZIP projeni Android APK’ye dönüştür.</div>
-<section class="card"><h2>1. Projeni seç</h2>
-<label class="label" for="project">HTML veya ZIP dosyası</label><input id="project" type="file" accept=".zip,.html,.htm">
-<p class="hint">HTML seçersen tek sayfalı uygulama olarak paketlenir. Birden fazla dosya, görsel veya stil varsa ZIP seç; ZIP’in içinde index.html bulunmalı.</p>
-</section>
-<section class="card"><h2>2. Uygulama bilgileri</h2>
-<label class="label" for="appName">Uygulama adı</label><input id="appName" value="TunaCan HTML APK" maxlength="45">
-<label class="label" for="appId">Paket kimliği</label><input id="appId" value="com.tunacan.htmlapk" autocapitalize="none">
-<p class="hint">Mevcut uygulamayı güncellemek için önceki APK ile aynı paket kimliği ve imza gerekir. Bu ilk sürüm debug imzası kullanır.</p>
-</section>
-<section class="card"><h2>3. Derleme bağlantısı</h2>
-<label class="label" for="token">GitHub erişim anahtarı</label><input id="token" type="password" placeholder="GitHub fine-grained token" autocomplete="off">
-<p class="hint danger">Anahtar yalnızca bu ekranda oturum süresince tutulur; uygulama tarafından kalıcı kaydedilmez. Depo için Contents ve Actions izinleri gerekir.</p>
-<button id="build">APK DERLE</button><div id="status" class="status">Hazır. Projeni seçerek başlayabilirsin.</div>
-<button id="download" hidden>SON APK’Yİ İNDİR</button>
-</section>
-<div class="tag">TunaCan • APK Studio PRO</div>
+:root{color-scheme:dark;--bg:#071226;--panel:#10213d;--line:#29466d;--gold:#f2c45d;--txt:#f4f7ff;--muted:#a9bad2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173d69 0,transparent 38%),var(--bg);font:15px system-ui;color:var(--txt);min-height:100vh;padding:22px 14px 40px}
+main{max-width:620px;margin:auto}.brand{text-align:center;padding:20px 10px 24px}.mark{width:70px;height:70px;border:2px solid var(--gold);border-radius:20px;margin:auto auto 12px;display:grid;place-items:center;font-size:30px;color:var(--gold);background:linear-gradient(145deg,#18375f,#09152b);box-shadow:0 8px 30px #0006}.brand h1{margin:0;font-size:25px;letter-spacing:.3px}.brand p{margin:7px 0 0;color:var(--muted)}
+.card{background:linear-gradient(145deg,#132947,#0d1c34);border:1px solid var(--line);border-radius:18px;padding:18px;margin:13px 0;box-shadow:0 12px 30px #0003}.card h2{font-size:17px;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;color:#c8d5e8;font-size:13px;margin:0 0 7px}input[type=text],input[type=file]{width:100%;padding:13px;border-radius:11px;border:1px solid #365579;background:#08172d;color:white;font:inherit}input[type=file]{font-size:13px}button,.btn{display:block;width:100%;border:0;border-radius:12px;padding:14px 16px;font:700 15px system-ui;background:linear-gradient(90deg,#e9b94d,#ffdc86);color:#14213a;text-align:center;cursor:pointer;margin-top:10px}.secondary{background:#1b3658;color:#fff;border:1px solid #3a5d84}.hint{font-size:12px;line-height:1.5;color:var(--muted);margin:8px 0}.status{display:none;padding:12px;border-radius:10px;background:#102f40;color:#bdebd9;margin-top:12px;overflow-wrap:anywhere}.steps{padding-left:20px;color:#d1dced;line-height:1.8}.badge{display:inline-block;border:1px solid #4a668a;border-radius:30px;padding:5px 10px;color:#dce8fa;font-size:11px;margin-top:12px}
+</style></head><body><main>
+<header class="brand"><div class="mark">TC</div><h1>TunaCan HTML APK</h1><p>HTML projelerini Android APK'ye hazırlama aracı</p><span class="badge">TunaCan • Android APK Studio</span></header>
+<section class="card"><h2>1. Uygulama bilgileri</h2>
+<div class="field"><label for="appName">Telefonda görünecek uygulama adı</label><input id="appName" type="text" value="TunaCan HTML APK" maxlength="50"></div>
+<div class="field"><label for="appId">Android paket kimliği</label><input id="appId" type="text" value="com.tunacan.htmlapk"></div>
+<p class="hint">Aynı uygulamayı güncellemek için sonraki sürümlerde paket kimliği ve imza anahtarı aynı kalmalıdır.</p></section>
+<section class="card"><h2>2. HTML veya ZIP projesini seç</h2>
+<div class="field"><label for="source">HTML dosyası ya da ZIP proje arşivi</label><input id="source" type="file" accept=".html,.htm,.zip"></div>
+<p class="hint">HTML seçersen tek dosyalı bir proje olarak paketlenir. CSS, JS ve görselleri olan projelerde tüm dosyaları içeren ZIP arşivini seç.</p>
+<button id="prepare">Derleme paketini hazırla</button><div class="status" id="status"></div></section>
+<section class="card"><h2>3. APK derlemesini tamamla</h2>
+<ol class="steps"><li>Hazırlanan ZIP dosyasını indir.</li><li>GitHub deposunda <b>input/source.zip</b> dosyası olarak yükle.</li><li><b>Actions → Build Android APK → Run workflow</b> adımlarını çalıştır.</li><li>İşlem tamamlanınca Artifacts bölümünden APK dosyasını indir.</li></ol>
+<a class="btn secondary" href="https://github.com/TunaCan1969/TunaCanAPKStudioPRO" target="_blank" rel="noopener">GitHub derleme deposunu aç</a>
+<p class="hint">Bu sürüm kaynak projeyi hazırlar. APK derlemesi GitHub Actions üzerinde yapılır. İlk test APK'si debug imzalıdır; kalıcı imza ve uygulama içinden tek dokunuşla derleme sonraki geliştirme aşamasıdır.</p></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
-const OWNER='TunaCan1969',REPO='TunaCanAPKStudioPRO',WF='build-apk.yml',BRANCH='main';
-const $=id=>document.getElementById(id),say=t=>$('status').textContent=t;
-const headers=token=>({'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
-function b64(buf){let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode(...a.subarray(i,i+0x8000));return btoa(s)}
-async function api(url,token,options={}){const r=await fetch('https://api.github.com'+url,{...options,headers:{...headers(token),...(options.headers||{})}});let d;try{d=await r.json()}catch{d={}}if(!r.ok)throw Error(d.message||('GitHub hatası: '+r.status));return d}
-$('build').onclick=async()=>{
- const file=$('project').files[0],token=$('token').value.trim(),name=$('appName').value.trim(),id=$('appId').value.trim();
- if(!file)return say('Önce HTML veya ZIP dosyası seç.');
- if(!token)return say('GitHub erişim anahtarını gir.');
- if(!name||!/^([A-Za-z][A-Za-z0-9_]*)(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(id))return say('Uygulama adı veya paket kimliği geçersiz.');
- const btn=$('build');btn.disabled=true;$('download').hidden=true;
+const $=id=>document.getElementById(id);
+$("prepare").addEventListener("click",async()=>{
+ const f=$("source").files[0], name=$("appName").value.trim(), id=$("appId").value.trim();
+ const st=$("status");st.style.display="block";
+ if(!f||!name||!id){st.textContent="Uygulama adı ve kaynak dosya gerekli.";return}
+ if(!/^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$/.test(id)){st.textContent="Paket kimliği geçersiz. Örnek: com.tunacan.ornek";return}
+ if(!/\.zip$/i.test(f.name)){st.textContent="HTML dosyası seçildi. Bu temel sürüm tek HTML dosyasını paketler; bağlı CSS, JS ve görseller varsa ZIP proje seçmelisin.";return}
  try{
-  say('Dosya okunuyor…');let blob;
-  if(/\.zip$/i.test(file.name))blob=file;
-  else{const zip=new JSZip();zip.file('index.html',await file.text());blob=await zip.generateAsync({type:'blob'});}
-  const content=b64(await blob.arrayBuffer()),path='/repos/'+OWNER+'/'+REPO+'/contents/input/source.zip';
-  say('Proje GitHub derleme deposuna yükleniyor…');
-  let old=null;try{old=await api(path,token)}catch(e){if(!String(e.message).includes('Not Found'))throw e}
-  await api(path,token,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Upload project for APK build',content,branch:BRANCH,...(old?.sha?{sha:old.sha}:{})})});
-  say('Derleme başlatılıyor…');
-  await api('/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+WF+'/dispatches',token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:BRANCH,inputs:{app_name:name,app_id:id,source_mode:'uploaded'}})});
-  say('Derleme isteği gönderildi. GitHub Actions’ta işlem tamamlanınca “Son APK’yi indir” düğmesiyle APK’yi alabilirsin. Bu ekranı açık tut.');
-  let tries=0;const started=Date.now();
-  const poll=async()=>{if(tries++>90){say('Derleme uzun sürüyor. GitHub Actions sayfasından durumunu kontrol et.');return}
-   try{const runs=await api('/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+WF+'/runs?branch='+BRANCH+'&per_page=5',token);
-    const run=runs.workflow_runs?.[0];if(run&&new Date(run.created_at).getTime()>started-120000){
-     if(run.status==='completed'){
-      if(run.conclusion!=='success'){say('Derleme başarısız: '+run.conclusion+'. Ayrıntılar GitHub Actions kayıtlarında.');return}
-      const arts=await api('/repos/'+OWNER+'/'+REPO+'/actions/runs/'+run.id+'/artifacts',token);
-      const art=arts.artifacts?.find(x=>!x.expired);
-      if(art){say('APK hazır! İndirme düğmesine bas.');$('download').hidden=false;$('download').onclick=async()=>{try{const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/artifacts/'+art.id+'/zip',{headers:headers(token)});if(!r.ok)throw Error('İndirme hatası '+r.status);const pack=await JSZip.loadAsync(await r.blob());const apkName=Object.keys(pack.files).find(n=>n.toLowerCase().endsWith('.apk'));if(!apkName)throw Error('İndirilen pakette APK bulunamadı.');const apkBlob=await pack.files[apkName].async('blob');const u=URL.createObjectURL(apkBlob);const a=document.createElement('a');a.href=u;a.download=name.replace(/[^A-Za-z0-9_-]/g,'_')+'.apk';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch(e){say(e.message)}};return}
-     }
-    }
-   }catch(e){say('Durum kontrolü: '+e.message)}
-   setTimeout(poll,10000)
-  };setTimeout(poll,10000);
- }catch(e){say('HATA: '+e.message)}finally{btn.disabled=false}
-};
+  const cfg={app_name:name,app_id:id,source_file:f.name,created_at:new Date().toISOString()};
+  const meta=new Blob([JSON.stringify(cfg,null,2)],{type:"application/json"});
+  const zip=new Blob([await f.arrayBuffer()],{type:"application/zip"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(zip);a.download="source.zip";a.click();URL.revokeObjectURL(a.href);
+  st.textContent="source.zip indirildi. Şimdi GitHub deposunda input/source.zip dosyası olarak yükleyip Actions üzerinden derlemeyi başlat.";
+ }catch(e){st.textContent="Dosya hazırlanamadı: "+e.message}
+});
 </script></body></html>
