@@ -53,7 +53,7 @@ jobs:
           if [[ "$SOURCE_MODE" == 'studio' ]]; then
             cp -a studio/. www/
             APP_NAME="${INPUT_APP_NAME:-TunaCan HTML APK}"
-            APP_ID="${INPUT_APP_ID:-com.tunacan.htmlapk}"
+            APP_ID="${INPUT_APP_ID:-com.tunacan.htmlapk.v2}"
           else
             test -f input/source.zip || { echo 'Missing input/source.zip'; exit 1; }
             unzip -q input/source.zip -d unpacked
@@ -67,7 +67,7 @@ jobs:
               ZIP_ID="$(node -p "require('./$META').app_id || ''")"
             else ZIP_NAME=""; ZIP_ID=""; fi
             APP_NAME="${INPUT_APP_NAME:-${ZIP_NAME:-TunaCan HTML APK}}"
-            APP_ID="${INPUT_APP_ID:-${ZIP_ID:-com.tunacan.htmlapk}}"
+            APP_ID="${INPUT_APP_ID:-${ZIP_ID:-com.tunacan.htmlapk.v2}}"
             ICON_FILE="$(find unpacked -type f -name 'icon.png' -print -quit)"
             if [[ -n "$ICON_FILE" ]]; then mkdir -p assets; cp "$ICON_FILE" assets/icon.png; fi
           fi
