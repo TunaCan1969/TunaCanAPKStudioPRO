@@ -25,7 +25,7 @@ on:
           - uploaded
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -143,6 +143,15 @@ jobs:
           fi
           mkdir -p ../output
           cp "$APK" "../output/TunaCan-${GITHUB_RUN_NUMBER}.apk"
+      - name: Publish APK download release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" output/*.apk \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "TunaCan APK ${GITHUB_RUN_NUMBER}" \
+            --notes "Otomatik oluşturulan Android APK. Derleme: ${GITHUB_RUN_NUMBER}"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
