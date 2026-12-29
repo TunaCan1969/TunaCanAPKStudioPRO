@@ -47,9 +47,10 @@ jobs:
         env:
           INPUT_APP_NAME: ${{ inputs.app_name }}
           INPUT_APP_ID: ${{ inputs.app_id }}
+          SOURCE_MODE: ${{ inputs.source_mode || 'studio' }}
         run: |
           mkdir -p www unpacked
-          if [[ '${{ inputs.source_mode }}' == 'studio' ]]; then
+          if [[ "$SOURCE_MODE" == 'studio' ]]; then
             cp -a studio/. www/
             APP_NAME="${INPUT_APP_NAME:-TunaCan HTML APK}"
             APP_ID="${INPUT_APP_ID:-com.tunacan.htmlapk}"
