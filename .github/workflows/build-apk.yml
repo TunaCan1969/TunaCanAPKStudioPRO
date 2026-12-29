@@ -1,0 +1,85 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_name:
+        description: 'Name shown under the app icon'
+        required: true
+        default: 'TunaCan APK Studio PRO'
+        type: string
+      app_id:
+        description: 'Android package ID, for example com.tunacan.apkstudio'
+        required: true
+        default: 'com.tunacan.apkstudio'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Validate inputs
+        shell: bash
+        env:
+          APP_ID: ${{ inputs.app_id }}
+        run: |
+          if [[ ! "$APP_ID" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$ ]]; then
+            echo 'Invalid Android application ID'
+            exit 1
+          fi
+          test -f input/source.zip || { echo 'Missing input/source.zip'; exit 1; }
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Prepare web project
+        shell: bash
+        env:
+          APP_NAME: ${{ inputs.app_name }}
+          APP_ID: ${{ inputs.app_id }}
+        run: |
+          mkdir -p www unpacked
+          unzip -q input/source.zip -d unpacked
+          INDEX_FILE="$(find unpacked -type f -name index.html -print -quit)"
+          if [[ -z "$INDEX_FILE" ]]; then echo 'ZIP must contain index.html'; exit 1; fi
+          ROOT="$(dirname "$INDEX_FILE")"
+          cp -a "$ROOT"/. www/
+          cat > package.json <<'EOF'
+          {
+            "name": "tunacan-apk-studio-build",
+            "version": "1.0.0",
+            "private": true,
+            "dependencies": {
+              "@capacitor/android": "^6.2.1",
+              "@capacitor/core": "^6.2.1",
+              "@capacitor/cli": "^6.2.1"
+            }
+          }
+          EOF
+          npm install --no-audit --no-fund
+          npx cap init "$APP_NAME" "$APP_ID" --web-dir=www
+          npx cap add android
+          npx cap sync android
+      - name: Build APK
+        shell: bash
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: tunacan-apk-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
