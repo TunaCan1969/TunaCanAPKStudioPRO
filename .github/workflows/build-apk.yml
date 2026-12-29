@@ -1,8 +1,6 @@
 name: Build Android APK
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
     inputs:
       app_name:
@@ -18,7 +16,7 @@ on:
       source_mode:
         description: 'Build APK Studio itself or an uploaded project'
         required: true
-        default: 'studio'
+        default: 'uploaded'
         type: choice
         options:
           - studio
@@ -47,7 +45,7 @@ jobs:
         env:
           INPUT_APP_NAME: ${{ inputs.app_name }}
           INPUT_APP_ID: ${{ inputs.app_id }}
-          SOURCE_MODE: ${{ inputs.source_mode || 'studio' }}
+          SOURCE_MODE: ${{ inputs.source_mode || 'uploaded' }}
         run: |
           mkdir -p www unpacked
           if [[ "$SOURCE_MODE" == 'studio' ]]; then
