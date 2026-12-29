@@ -1,14 +1,22 @@
-# TunaCan APK Studio PRO
+# TunaCan HTML APK
 
-Android APK build engine for HTML projects.
+A mobile-friendly Turkish interface for preparing HTML/ZIP projects for Android APK builds.
 
-## First build flow
-1. Put your web project ZIP at `input/source.zip`. The ZIP must contain `index.html` at its root or inside one folder.
-2. Open **Actions → Build Android APK → Run workflow**.
-3. Enter the app display name and Android application ID (example: `com.tunacan.apkstudio`).
-4. Download the generated APK from the workflow run's **Artifacts** section.
+## Build flow
+1. Open `studio/index.html` in a browser or build the Studio APK with the workflow.
+2. Enter the display name and Android application ID.
+3. Select a ZIP containing the complete HTML project (with `index.html` inside).
+4. Prepare/download `source.zip`.
+5. Upload it to `input/source.zip` in this repository.
+6. Open **Actions → Build Android APK → Run workflow**, select `uploaded`, and run.
+7. Download the APK from the workflow run's **Artifacts** section.
+
+Default app name: **TunaCan HTML APK**  
+Default package ID: `com.tunacan.htmlapk`
 
 ## Important
-- This first engine build produces a **debug-signed APK** for installation/testing.
-- A debug signing key is not a safe update-signing solution. Persistent release signing and the phone-friendly upload/download interface are still required before reliable app updates.
-- Do not put passwords, signing keys, or access tokens in the repository.
+- The current workflow produces a debug-signed APK for testing.
+- Reliable in-place updates require the same package ID and a persistent release signing key. Release signing is not configured yet.
+- The mobile interface prepares the source ZIP; GitHub Actions currently performs the actual build.
+- Do not store passwords, signing keys, or access tokens in this repository.
+- The final launcher icon is not yet installed; use only the exact icon selected by the owner, not a substitute.
