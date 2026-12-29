@@ -1,6 +1,8 @@
 name: Build Android APK
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
     inputs:
       app_name:
@@ -86,8 +88,8 @@ jobs:
           EOF
           npm install --no-audit --no-fund
           npx cap init "$APP_NAME" "$APP_ID" --web-dir=www
-          if [[ -f assets/icon.png ]]; then npx capacitor-assets generate --android; fi
           npx cap add android
+          if [[ -f assets/icon.png ]]; then npx capacitor-assets generate --android; fi
           npx cap sync android
 
       - name: Configure persistent release signing (when secrets exist)
