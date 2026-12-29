@@ -13,6 +13,14 @@ on:
         required: true
         default: 'com.tunacan.apkstudio'
         type: string
+      source_mode:
+        description: 'Build APK Studio itself or an uploaded project'
+        required: true
+        default: 'studio'
+        type: choice
+        options:
+          - studio
+          - uploaded
 
 permissions:
   contents: read
@@ -32,7 +40,7 @@ jobs:
             echo 'Invalid Android application ID'
             exit 1
           fi
-          test -f input/source.zip || { echo 'Missing input/source.zip'; exit 1; }
+          if [[ '${{ inputs.source_mode }}' == 'uploaded' ]]; then test -f input/source.zip || { echo 'Missing input/source.zip'; exit 1; }; else test -f studio/index.html || { echo 'Missing studio/index.html'; exit 1; }; fi
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
@@ -49,11 +57,15 @@ jobs:
           APP_ID: ${{ inputs.app_id }}
         run: |
           mkdir -p www unpacked
-          unzip -q input/source.zip -d unpacked
-          INDEX_FILE="$(find unpacked -type f -name index.html -print -quit)"
-          if [[ -z "$INDEX_FILE" ]]; then echo 'ZIP must contain index.html'; exit 1; fi
-          ROOT="$(dirname "$INDEX_FILE")"
-          cp -a "$ROOT"/. www/
+          if [[ '${{ inputs.source_mode }}' == 'studio' ]]; then
+            cp -a studio/. www/
+          else
+            unzip -q input/source.zip -d unpacked
+            INDEX_FILE="$(find unpacked -type f -name index.html -print -quit)"
+            if [[ -z "$INDEX_FILE" ]]; then echo 'ZIP must contain index.html'; exit 1; fi
+            ROOT="$(dirname "$INDEX_FILE")"
+            cp -a "$ROOT"/. www/
+          fi
           cat > package.json <<'EOF'
           {
             "name": "tunacan-apk-studio-build",
