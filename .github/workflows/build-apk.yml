@@ -13,14 +13,6 @@ on:
         required: false
         default: ''
         type: string
-      source_mode:
-        description: 'Build APK Studio itself or an uploaded project'
-        required: true
-        default: 'uploaded'
-        type: choice
-        options:
-          - studio
-          - uploaded
 
 permissions:
   contents: write
@@ -45,30 +37,30 @@ jobs:
         env:
           INPUT_APP_NAME: ${{ inputs.app_name }}
           INPUT_APP_ID: ${{ inputs.app_id }}
-          SOURCE_MODE: ${{ inputs.source_mode || 'uploaded' }}
         run: |
           mkdir -p www unpacked
-          if [[ "$SOURCE_MODE" == 'studio' ]]; then
-            cp -a studio/. www/
-            APP_NAME="${INPUT_APP_NAME:-TunaCan HTML APK}"
-            APP_ID="${INPUT_APP_ID:-com.tunacan.htmlapk.v2}"
+          test -f input/source.zip || { echo 'Missing input/source.zip: upload the selected web project as input/source.zip'; exit 1; }
+          unzip -q input/source.zip -d unpacked
+          INDEX_FILE="$(find unpacked -type f -iname 'index.html' -print -quit)"
+          if [[ -z "$INDEX_FILE" ]]; then echo 'Project archive must contain index.html'; exit 1; fi
+          ROOT="$(dirname "$INDEX_FILE")"
+          cp -a "$ROOT"/. www/
+          META="$(find unpacked -type f -name 'tunacan-build.json' -print -quit)"
+          if [[ -n "$META" ]]; then
+            ZIP_NAME="$(node -p "require('./$META').app_name || ''")"
+            ZIP_ID="$(node -p "require('./$META').app_id || ''")"
+          else ZIP_NAME=""; ZIP_ID=""; fi
+          APP_NAME="${INPUT_APP_NAME:-${ZIP_NAME:-TunaCan Uygulama}}"
+          # Stable default package ID from the app name; preserve tunacan-build.json app_id for updates.
+          if [[ -n "$INPUT_APP_ID" ]]; then APP_ID="$INPUT_APP_ID"
+          elif [[ -n "$ZIP_ID" ]]; then APP_ID="$ZIP_ID"
           else
-            test -f input/source.zip || { echo 'Missing input/source.zip'; exit 1; }
-            unzip -q input/source.zip -d unpacked
-            INDEX_FILE="$(find unpacked -type f -iname 'index.html' -print -quit)"
-            if [[ -z "$INDEX_FILE" ]]; then echo 'Project archive must contain index.html'; exit 1; fi
-            ROOT="$(dirname "$INDEX_FILE")"
-            cp -a "$ROOT"/. www/
-            META="$(find unpacked -type f -name 'tunacan-build.json' -print -quit)"
-            if [[ -n "$META" ]]; then
-              ZIP_NAME="$(node -p "require('./$META').app_name || ''")"
-              ZIP_ID="$(node -p "require('./$META').app_id || ''")"
-            else ZIP_NAME=""; ZIP_ID=""; fi
-            APP_NAME="${INPUT_APP_NAME:-${ZIP_NAME:-TunaCan HTML APK}}"
-            APP_ID="${INPUT_APP_ID:-${ZIP_ID:-com.tunacan.htmlapk.v2}}"
-            ICON_FILE="$(find unpacked -type f -name 'icon.png' -print -quit)"
-            if [[ -n "$ICON_FILE" ]]; then mkdir -p assets; cp "$ICON_FILE" assets/icon.png; fi
+            SLUG="$(echo "$APP_NAME" | iconv -f UTF-8 -t ASCII//TRANSLIT | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/./g; s/^\\.//; s/\\.$//' | cut -c1-35)"
+            [[ -n "$SLUG" ]] || SLUG="uygulama"
+            APP_ID="com.tunacan.$SLUG"
           fi
+          ICON_FILE="$(find unpacked -type f -name 'icon.png' -print -quit)"
+          if [[ -n "$ICON_FILE" ]]; then mkdir -p assets; cp "$ICON_FILE" assets/icon.png; fi
           if [[ ! "$APP_ID" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$ ]]; then echo 'Invalid Android application ID'; exit 1; fi
           echo "APP_NAME=$APP_NAME" >> "$GITHUB_ENV"
           echo "APP_ID=$APP_ID" >> "$GITHUB_ENV"
@@ -90,6 +82,19 @@ jobs:
           npx cap add android
           if [[ -f assets/icon.png ]]; then npx capacitor-assets generate --android; fi
           npx cap sync android
+          # Build a single universal APK (no per-ABI split APKs).
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+            splits {
+              abi {
+                enable false
+                reset()
+                universalApk true
+              }
+            }
+          }
+          EOF
 
       - name: Configure persistent release signing (when secrets exist)
         shell: bash
