@@ -26,6 +26,7 @@
 </section>
 <div class="tag">TunaCan • APK Studio PRO</div>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
 const OWNER='TunaCan1969',REPO='TunaCanAPKStudioPRO',WF='build-apk.yml',BRANCH='main';
 const $=id=>document.getElementById(id),say=t=>$('status').textContent=t;
@@ -41,13 +42,13 @@ $('build').onclick=async()=>{
  try{
   say('Dosya okunuyor…');let blob;
   if(/\.zip$/i.test(file.name))blob=file;
-  else{const txt=await file.text();blob=new Blob([txt],{type:'application/zip'});throw Error('Tek HTML dosyası için ZIP paketleme desteği sonraki adımda eklenecek. Şimdilik HTML dosyanı ZIP içine index.html adıyla koy.');}
+  else{const zip=new JSZip();zip.file('index.html',await file.text());blob=await zip.generateAsync({type:'blob'});}
   const content=b64(await blob.arrayBuffer()),path='/repos/'+OWNER+'/'+REPO+'/contents/input/source.zip';
   say('Proje GitHub derleme deposuna yükleniyor…');
   let old=null;try{old=await api(path,token)}catch(e){if(!String(e.message).includes('Not Found'))throw e}
   await api(path,token,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Upload project for APK build',content,branch:BRANCH,...(old?.sha?{sha:old.sha}:{})})});
   say('Derleme başlatılıyor…');
-  await api('/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+WF+'/dispatches',token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:BRANCH,inputs:{app_name:name,app_id:id}})});
+  await api('/repos/'+OWNER+'/'+REPO+'/actions/workflows/'+WF+'/dispatches',token,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ref:BRANCH,inputs:{app_name:name,app_id:id,source_mode:'uploaded'}})});
   say('Derleme isteği gönderildi. GitHub Actions’ta işlem tamamlanınca “Son APK’yi indir” düğmesiyle APK’yi alabilirsin. Bu ekranı açık tut.');
   let tries=0;const started=Date.now();
   const poll=async()=>{if(tries++>90){say('Derleme uzun sürüyor. GitHub Actions sayfasından durumunu kontrol et.');return}
