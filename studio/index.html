@@ -58,7 +58,7 @@ $('build').onclick=async()=>{
       if(run.conclusion!=='success'){say('Derleme başarısız: '+run.conclusion+'. Ayrıntılar GitHub Actions kayıtlarında.');return}
       const arts=await api('/repos/'+OWNER+'/'+REPO+'/actions/runs/'+run.id+'/artifacts',token);
       const art=arts.artifacts?.find(x=>!x.expired);
-      if(art){say('APK hazır! İndirme düğmesine bas.');$('download').hidden=false;$('download').onclick=async()=>{try{const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/artifacts/'+art.id+'/zip',{headers:headers(token)});if(!r.ok)throw Error('İndirme hatası '+r.status);const u=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=u;a.download='TunaCan-APK-build.zip';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch(e){say(e.message)}};return}
+      if(art){say('APK hazır! İndirme düğmesine bas.');$('download').hidden=false;$('download').onclick=async()=>{try{const r=await fetch('https://api.github.com/repos/'+OWNER+'/'+REPO+'/actions/artifacts/'+art.id+'/zip',{headers:headers(token)});if(!r.ok)throw Error('İndirme hatası '+r.status);const pack=await JSZip.loadAsync(await r.blob());const apkName=Object.keys(pack.files).find(n=>n.toLowerCase().endsWith('.apk'));if(!apkName)throw Error('İndirilen pakette APK bulunamadı.');const apkBlob=await pack.files[apkName].async('blob');const u=URL.createObjectURL(apkBlob);const a=document.createElement('a');a.href=u;a.download=name.replace(/[^A-Za-z0-9_-]/g,'_')+'.apk';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch(e){say(e.message)}};return}
      }
     }
    }catch(e){say('Durum kontrolü: '+e.message)}
